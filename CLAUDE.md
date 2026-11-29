@@ -307,6 +307,12 @@ the frontend just transports its JWTs in an encrypted, stateless cookie).
 - `auth.ts` — the `auth()` helper reads the cookie via `getIronSession(await cookies(), …)` and
   returns the session or `null` (mirrors the old `getServerSession` contract, so the ~24 call sites
   doing `session?.token` / `session?.user` are unchanged). **Read-only** — it never writes cookies.
+- **iron-session 9** (since 2026-11-29; ESM-only, Node ≥22.13) types every session field as
+  optional. `hasSessionData()` in `session.config.ts` narrows a session to a complete `SessionData`
+  — `auth()` and the proxy use it; anything less counts as signed out. v8 and v9 cookies are
+  mutually readable (upgrade/rollback signs nobody out). v9 also offers `nextProxyCookies` for
+  the proxy, which could replace the manual `sealData` + `response.cookies.set()` refresh below —
+  not adopted yet.
 - **Login/logout are server actions** (`auth/actions/login.action.ts`, `auth/actions/logout.action.ts`):
   they call `api.auth.login` / `api.auth.logout`, then `session.save()` / `session.destroy()`.
 - **Token auto-refresh lives in `src/proxy.ts`** (the Next 16 proxy, formerly `middleware.ts`), NOT
