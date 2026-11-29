@@ -18,7 +18,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@google-analytics/data": "^7.3.0",
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.9",
     "@lexical/extension": "0.53.0",
     "@lexical/history": "0.53.0",
     "@lexical/link": "0.53.0",
