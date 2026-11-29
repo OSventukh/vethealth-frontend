@@ -43,7 +43,10 @@ on pre-push.
 **Lint/format is Oxc** (`.oxlintrc.json` + `.oxfmtrc.json`) — ESLint/Prettier/Biome all removed.
 React/Next config that must stay: `react/react-in-jsx-scope: off` (Next 16 automatic JSX runtime),
 `no-underscore-dangle`/`import/no-unassigned-import` off, no `jsx-a11y` plugin (future opt-in).
-Both tools ignore the vendored Lexical editor dir; oxfmt skips `**/*.css`. No Tailwind class sorting
+Both tools ignore the vendored Lexical editor dir; oxfmt skips `**/*.css`.
+oxlint ≥1.9x ships React Compiler rules in `correctness` (`react/set-state-in-effect`, `refs`,
+`purity`, `incompatible-library`, `error-boundaries`); they're downgraded to `warn` (2026-11-29,
+11 existing hits) because React Compiler is **not** enabled — fix them before turning it on. No Tailwind class sorting
 anymore (`prettier-plugin-tailwindcss` gone). Style: **tabs + double quotes**. Prefix unused with `_`.
 
 ## Architecture

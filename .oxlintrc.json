@@ -12,7 +12,12 @@
     "no-underscore-dangle": "off",
     "import/no-unassigned-import": "off",
     "react-hooks/rules-of-hooks": "error",
-    "react-hooks/exhaustive-deps": "warn"
+    "react-hooks/exhaustive-deps": "warn",
+    "react/set-state-in-effect": "warn",
+    "react/refs": "warn",
+    "react/purity": "warn",
+    "react/incompatible-library": "warn",
+    "react/error-boundaries": "warn"
   },
   "ignorePatterns": [
     "dist",
