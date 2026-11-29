@@ -9,3 +9,5 @@ allowBuilds:
 # Security pins for transitive deps whose parents haven't released a fix yet.
 overrides:
   'fast-uri@<3.1.4': ^3.1.9
+  # @tailwindcss/typography 0.5.20 (остання) досі пінить 6.0.10 — GHSA-rj75-hqrm-r3gf
+  'postcss-selector-parser@<6.1.5': ^6.1.6
