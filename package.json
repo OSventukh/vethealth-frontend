@@ -48,8 +48,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.5.3",
-    "@commitlint/config-conventional": "^20.5.3",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@next/bundle-analyzer": "^16.4.6",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
@@ -64,7 +64,7 @@
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "lint-staged": "^16.4.0",
+    "lint-staged": "^17.6.3",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "postcss": "^8.5.34",
