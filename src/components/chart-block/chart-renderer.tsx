@@ -390,7 +390,8 @@ export function ChartRenderer({
 				offset={VALUE_LABEL_OFFSET}
 				className="fill-foreground"
 				fontSize={VALUE_LABEL_FONT_SIZE}
-				formatter={formatValue}
+				// recharts 3 passes any RenderableText (incl. null/boolean) here.
+				formatter={(label) => formatValue(String(label ?? ""))}
 			/>
 		)
 	) : null;

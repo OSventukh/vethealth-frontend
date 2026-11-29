@@ -36,7 +36,10 @@ its client chunks (sizes aren't printed by `next build` in 16), parse
 Recharts, react-select, TanStack, html-react-parser) are correctly code-split **out** of the public
 bundle — keep them that way; don't import admin/editor components into `(public)` client components.
 
-Tests live in `__test__/` (currently sparse). Husky runs `lint-staged` on commit
+Tests live in `__test__/` (currently sparse). **ESM-only deps in Jest:** Lexical is ESM-only since
+0.51 (plus its dep `@preact/signals-core`), so `jest.config.mjs` overrides next/jest's
+`transformIgnorePatterns` via the `ESM_PACKAGES` list — add any new ESM-only package there
+("Must use import to load ES Module" = missing entry). Husky runs `lint-staged` on commit
 (`oxlint --fix` + `oxfmt` + `type-check`), commitlint on the message, and lint-staged again
 on pre-push.
 
