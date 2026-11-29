@@ -52,7 +52,8 @@ describe("ChartRenderer (вісь X)", () => {
 	it("рендерить усі підписи категорій, довгі — переносить на рядки", () => {
 		const { container } = render(<ChartRenderer data={FIXTURE} />);
 		const axisText = Array.from(
-			container.querySelectorAll(".recharts-cartesian-axis-tick text"),
+			// recharts 3 renders tick text in a separate `-tick-labels` group (v2: inside `.recharts-cartesian-axis-tick`).
+			container.querySelectorAll(".recharts-cartesian-axis-tick-labels text"),
 		)
 			.map((el) => el.textContent)
 			.join("|");

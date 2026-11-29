@@ -132,7 +132,9 @@ export default function ImageComponent({
 	);
 
 	const onEnter = useCallback(
-		(event: KeyboardEvent) => {
+		// KEY_ENTER_COMMAND's payload is `KeyboardEvent | null` (null when dispatched
+		// programmatically); the command type is invariant since Lexical 0.49.
+		(event: KeyboardEvent | null) => {
 			const latestSelection = $getSelection();
 			const buttonElem = buttonRef.current;
 			if (
@@ -143,14 +145,14 @@ export default function ImageComponent({
 				if (showCaption) {
 					// Move focus into nested editor
 					$setSelection(null);
-					event.preventDefault();
+					event?.preventDefault();
 					captionRef?.current && captionRef.current.focus();
 					return true;
 				} else if (
 					buttonElem !== null &&
 					buttonElem !== document.activeElement
 				) {
-					event.preventDefault();
+					event?.preventDefault();
 					buttonElem.focus();
 					return true;
 				}

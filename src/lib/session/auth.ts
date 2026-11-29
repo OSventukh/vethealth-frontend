@@ -1,7 +1,11 @@
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { type SessionData, sessionOptions } from "./session.config";
+import {
+	hasSessionData,
+	type SessionData,
+	sessionOptions,
+} from "./session.config";
 
 /**
  * Reads the iron-session cookie on the server. Returns `null` when there is no
@@ -20,7 +24,7 @@ export async function auth() {
 		sessionOptions,
 	);
 
-	if (!session.token) {
+	if (!hasSessionData(session)) {
 		return null;
 	}
 

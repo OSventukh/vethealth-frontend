@@ -36,7 +36,7 @@ window.ResizeObserver = FiringResizeObserver;
 // а в jsdom вона не завершується ніколи).
 jest.mock("recharts", () => {
 	const { Global } = jest.requireActual("recharts/lib/util/Global");
-	Global.set("isSsr", true);
+	Global.isSsr = true; // recharts 3: Global is a plain object (no .set)
 	const actual = jest.requireActual("recharts");
 	return {
 		...actual,
@@ -68,7 +68,8 @@ function valueLabels(container: HTMLElement) {
 
 function axisTicks(container: HTMLElement) {
 	return Array.from(
-		container.querySelectorAll(".recharts-cartesian-axis-tick text"),
+		// recharts 3 renders tick text in a separate `-tick-labels` group (v2: inside `.recharts-cartesian-axis-tick`).
+		container.querySelectorAll(".recharts-cartesian-axis-tick-labels text"),
 		// Вісь Y теж має тики — відсіюємо її за формою значень ("N грн").
 	).filter((el) => !/грн/.test(el.textContent ?? ""));
 }

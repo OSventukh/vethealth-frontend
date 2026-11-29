@@ -3,7 +3,11 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { api } from "@/api";
 import { contentPathExists, isContentPath } from "@/lib/content-path";
-import { type SessionData, sessionOptions } from "@/lib/session/session.config";
+import {
+	hasSessionData,
+	type SessionData,
+	sessionOptions,
+} from "@/lib/session/session.config";
 
 export const config = {
 	matcher: [
@@ -164,7 +168,7 @@ export async function proxy(request: NextRequest) {
 		response,
 		sessionOptions,
 	);
-	if (session.token && Date.now() >= session.tokenExpires) {
+	if (hasSessionData(session) && Date.now() >= session.tokenExpires) {
 		// Write the cookie via response.cookies, NOT session.save()/destroy():
 		// iron-session appends a raw Set-Cookie header, which Next.js does not
 		// mirror into `x-middleware-set-cookie`, so `cookies()` during THIS

@@ -8,6 +8,22 @@ export interface SessionData {
 	tokenExpires: number;
 }
 
+/**
+ * iron-session 9 types every session field as optional (a first visit has an
+ * empty session). Narrows a session to one that carries everything a login
+ * writes; anything less is treated as signed out.
+ */
+export function hasSessionData<T extends Partial<SessionData>>(
+	session: T,
+): session is T & SessionData {
+	return Boolean(
+		session.token &&
+		session.refreshToken &&
+		session.user &&
+		typeof session.tokenExpires === "number",
+	);
+}
+
 export const sessionOptions: SessionOptions = {
 	// iron-session requires a password of at least 32 characters to encrypt the
 	// cookie. Reuse the existing auth secret (renamed NEXTAUTH_SECRET -> AUTH_SECRET).
