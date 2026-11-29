@@ -1,5 +1,5 @@
 "use client";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableColumnDef } from "@/components/ui/DataTable/features";
 import { ChevronDownCircleIcon, ChevronRightCircle } from "lucide-react";
 import Link from "next/link";
 import type { CategoryResponse } from "@/api/types/categories.type";
@@ -7,7 +7,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { RowActions } from "@/app/(dashboard)/admin/components/row-actions";
 import { deleteCategoryAction } from "./actions/delete-category.action";
 
-export const categoryColumns: ColumnDef<CategoryResponse>[] = [
+export const categoryColumns: DataTableColumnDef<CategoryResponse>[] = [
 	{
 		accessorKey: "name",
 		header: "Заголовок",

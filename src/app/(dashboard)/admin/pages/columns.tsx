@@ -1,5 +1,5 @@
 "use client";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableColumnDef } from "@/components/ui/DataTable/features";
 import {
 	ArrowUpDown,
 	ChevronDownCircleIcon,
@@ -12,7 +12,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { RowActions } from "@/app/(dashboard)/admin/components/row-actions";
 import { deletePageAction } from "./actions/delete-page.action";
 
-export const pageColumns: ColumnDef<PageResponse>[] = [
+export const pageColumns: DataTableColumnDef<PageResponse>[] = [
 	{
 		accessorKey: "title",
 		header: "Заголовок",

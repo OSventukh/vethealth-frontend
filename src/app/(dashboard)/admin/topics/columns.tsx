@@ -1,5 +1,5 @@
 "use client";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableColumnDef } from "@/components/ui/DataTable/features";
 import {
 	ArrowUpDown,
 	ChevronDownCircleIcon,
@@ -14,7 +14,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { RowActions } from "@/app/(dashboard)/admin/components/row-actions";
 import { deleteTopicAction } from "./actions/delete-topic.action";
 
-export const topicColumns: ColumnDef<TopicResponse>[] = [
+export const topicColumns: DataTableColumnDef<TopicResponse>[] = [
 	{
 		accessorKey: "title",
 		header: "Заголовок",

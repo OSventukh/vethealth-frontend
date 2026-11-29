@@ -1,5 +1,5 @@
 "use client";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableColumnDef } from "@/components/ui/DataTable/features";
 import { ChevronDownCircleIcon, ChevronRightCircle } from "lucide-react";
 import Link from "next/link";
 import type { UserResponse } from "@/api/types/user.type";
@@ -7,7 +7,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { RowActions } from "@/app/(dashboard)/admin/components/row-actions";
 import { deleteUserAction } from "./actions/delete-user.action";
 
-export const userColumns: ColumnDef<UserResponse>[] = [
+export const userColumns: DataTableColumnDef<UserResponse>[] = [
 	{
 		accessorKey: "firstname",
 		header: "Ім'я",
