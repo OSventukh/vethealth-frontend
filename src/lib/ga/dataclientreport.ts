@@ -1,5 +1,32 @@
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
 import type { google } from "@google-analytics/data/build/protos/protos";
+import { JWT } from "google-auth-library";
+
+const GA_READONLY_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
+
+/**
+ * Builds a GA Data API client from the service-account env vars, or returns
+ * `null` when the key is missing. Auth goes through an explicit `JWT` client:
+ * since google-gax 6 the `credentials` option logs a deprecation warning on
+ * every client construction (i.e. on every dashboard render).
+ */
+function createDataClient(): BetaAnalyticsDataClient | null {
+	const keyBase64 = process.env.GA_PRIVATE_KEY;
+	if (!keyBase64) return null;
+
+	// The key is stored base64-encoded, with literal "\n" sequences.
+	const key = Buffer.from(keyBase64, "base64")
+		.toString("utf-8")
+		.replace(/\\n/g, "\n");
+
+	return new BetaAnalyticsDataClient({
+		authClient: new JWT({
+			email: process.env.GA_CLIENT_EMAIL,
+			key,
+			scopes: [GA_READONLY_SCOPE],
+		}),
+	});
+}
 
 interface ReportParams {
 	dimensions?: google.analytics.data.v1beta.IDimension[] | null;
@@ -22,24 +49,11 @@ export const dataClientReport = async ({
 	orderBys,
 }: ReportParams): Promise<ReportResponse> => {
 	const propertyId = process.env.GA_PROPERTY_ID;
-	const GA_PRIVATE_KEY_BASE64 = process.env.GA_PRIVATE_KEY;
-
-	if (!GA_PRIVATE_KEY_BASE64) {
-		return [new Error("No private key available"), null];
-	}
-	const GA_PRIVATE_KEY_DECODED = Buffer.from(
-		GA_PRIVATE_KEY_BASE64,
-		"base64",
-	).toString("utf-8");
-
-	const GA_PRIVATE_KEY = GA_PRIVATE_KEY_DECODED.replace(/\\n/g, "\n");
 	try {
-		const analyticsDataClient = new BetaAnalyticsDataClient({
-			credentials: {
-				client_email: process.env.GA_CLIENT_EMAIL,
-				private_key: GA_PRIVATE_KEY, // replacing is necessary
-			},
-		});
+		const analyticsDataClient = createDataClient();
+		if (!analyticsDataClient) {
+			return [new Error("No private key available"), null];
+		}
 
 		const [response] = await analyticsDataClient.runReport({
 			property: `properties/${propertyId}`,
@@ -87,23 +101,11 @@ export const dataRealtimeReport = async ({
 	limit = 50,
 }: RealtimeParams): Promise<RealtimeResponse> => {
 	const propertyId = process.env.GA_PROPERTY_ID;
-	const GA_PRIVATE_KEY_BASE64 = process.env.GA_PRIVATE_KEY;
-	if (!GA_PRIVATE_KEY_BASE64)
-		return [new Error("No private key available"), null];
-
-	const GA_PRIVATE_KEY_DECODED = Buffer.from(
-		GA_PRIVATE_KEY_BASE64,
-		"base64",
-	).toString("utf-8");
-	const GA_PRIVATE_KEY = GA_PRIVATE_KEY_DECODED.replace(/\\n/g, "\n");
-
 	try {
-		const analyticsDataClient = new BetaAnalyticsDataClient({
-			credentials: {
-				client_email: process.env.GA_CLIENT_EMAIL,
-				private_key: GA_PRIVATE_KEY,
-			},
-		});
+		const analyticsDataClient = createDataClient();
+		if (!analyticsDataClient) {
+			return [new Error("No private key available"), null];
+		}
 
 		const [response] = await analyticsDataClient.runRealtimeReport({
 			property: `properties/${propertyId}`,

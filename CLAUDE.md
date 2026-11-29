@@ -355,6 +355,11 @@ From `.cursor/rules/nextjs-rules.mdc` and the existing code:
 - UI is **shadcn/ui** (Radix + Tailwind v4) in `src/components/ui` (`components.json` aliases).
   Rich text is **Lexical**; admin tables use **TanStack Table** (`components/ui/DataTable`); charts
   use **Recharts**; Google Analytics/AdSense via `@next/third-parties` and `src/components/google`.
+- Admin dashboard GA widgets read the **GA Data API** server-side (`src/lib/ga/dataclientreport.ts`,
+  `@google-analytics/data` 7, Node ≥22). Auth is an explicit `JWT` from `google-auth-library`
+  (direct dep, keep it on the same major as `google-gax`'s) with the `analytics.readonly` scope —
+  not the `credentials` option, which google-gax 6 deprecates with a warning on every client
+  construction. Both functions never throw: they return `[error, null]`.
 
 > Note on formatting: the enforced toolchain is **Oxc** (oxlint + oxfmt) via lint-staged/husky and
 > the `lint` / `format` scripts. Style is **tabs + double quotes**. (Historically this was
