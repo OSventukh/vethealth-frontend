@@ -1,16 +1,12 @@
 "use client";
 
 import {
-	type ColumnDef,
 	type ExpandedState,
 	flexRender,
-	getCoreRowModel,
-	getExpandedRowModel,
-	getPaginationRowModel,
-	getSortedRowModel,
 	type PaginationState,
+	type RowData,
 	type SortingState,
-	useReactTable,
+	useTable,
 } from "@tanstack/react-table";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -23,24 +19,25 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { type DataTableColumnDef, dataTableFeatures } from "./features";
 import { DataTablePagination } from "./TablePagination";
 import TableSearch from "./TableSearch";
 
-interface DataTableProps<TData, TValue> {
-	columns: ColumnDef<TData, TValue>[];
+interface DataTableProps<TData extends RowData> {
+	columns: DataTableColumnDef<TData>[];
 	data: TData[];
 	pageCount: number;
 	searchField: string;
 	childrenProp?: keyof TData;
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends RowData>({
 	columns,
 	data,
 	pageCount,
 	searchField,
 	childrenProp,
-}: DataTableProps<TData, TValue>) {
+}: DataTableProps<TData>) {
 	const searchParams = useSearchParams();
 	const pathname = usePathname();
 	const { replace } = useRouter();
@@ -57,22 +54,18 @@ export function DataTable<TData, TValue>({
 	const [searching, setSearching] = useState<string>("");
 	const [expanded, setExpanded] = useState<ExpandedState>({});
 
-	const table = useReactTable({
+	const table = useTable({
+		features: dataTableFeatures,
 		data,
 		columns,
-		getPaginationRowModel: getPaginationRowModel(),
-		getCoreRowModel: getCoreRowModel(),
 		pageCount,
 		autoResetAll: false,
 		manualPagination: true,
 		manualSorting: true,
 		onSortingChange: setSorting,
 		onPaginationChange: setPagination,
-		getSortedRowModel: getSortedRowModel(),
 		onExpandedChange: setExpanded,
 		getSubRows: (row) => (childrenProp ? (row?.[childrenProp] as TData[]) : []),
-		getExpandedRowModel: getExpandedRowModel(),
-		debugTable: true,
 		state: {
 			sorting,
 			pagination: {
@@ -167,11 +160,9 @@ export function DataTable<TData, TValue>({
 					<TableBody>
 						{table.getRowModel().rows?.length ? (
 							table.getRowModel().rows.map((row) => (
-								<TableRow
-									key={row.id}
-									data-state={row.getIsSelected() && "selected"}
-								>
-									{row.getVisibleCells().map((cell) => (
+								<TableRow key={row.id}>
+									{/* getAllCells: column visibility isn't a registered feature (no hidden columns). */}
+									{row.getAllCells().map((cell) => (
 										<TableCell
 											key={cell.id}
 											style={{ width: cell.column.getSize() }}
