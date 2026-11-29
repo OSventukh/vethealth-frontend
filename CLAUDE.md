@@ -33,7 +33,7 @@ the config with `withBundleAnalyzer({ enabled: process.env.ANALYZE === "true" })
 its client chunks (sizes aren't printed by `next build` in 16), parse
 `.next/server/app/<route>/page_client-reference-manifest.js` (lists `static/chunks/*.js`) against the
 `window.chartData` JSON embedded in `.next/analyze/client.html`. Heavy editor/admin libs (Lexical,
-Recharts, react-select, TanStack, html-react-parser) are correctly code-split **out** of the public
+Recharts, react-select, TanStack) are correctly code-split **out** of the public
 bundle — keep them that way; don't import admin/editor components into `(public)` client components.
 
 Tests live in `__test__/` (currently sparse). **ESM-only deps in Jest:** Lexical (since 0.51, plus its dep
