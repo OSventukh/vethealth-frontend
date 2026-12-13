@@ -6,10 +6,11 @@ const OWN_HOSTS = new Set([
 	`www.${SITE_HOST}`,
 	`staging.${SITE_HOST}`,
 ]);
+const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/i;
 
 export function toInternalHref(raw: string | null | undefined): string | null {
 	const href = raw?.trim();
-	if (!href) {
+	if (!href || (!href.startsWith("/") && !HAS_SCHEME.test(href))) {
 		return null;
 	}
 	let url: URL;
@@ -20,7 +21,8 @@ export function toInternalHref(raw: string | null | undefined): string | null {
 	}
 	if (
 		(url.protocol !== "https:" && url.protocol !== "http:") ||
-		!OWN_HOSTS.has(url.hostname)
+		!OWN_HOSTS.has(url.hostname) ||
+		url.port !== ""
 	) {
 		return null;
 	}

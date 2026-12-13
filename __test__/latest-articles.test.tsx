@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { api } from "../src/api/index";
-import LatestArticles from "@/app/(public)/components/LatestArticles";
+import { LatestArticles } from "@/app/(public)/components/LatestArticles";
 
 jest.mock("../src/api/index", () => ({
 	__esModule: true,
@@ -41,6 +41,11 @@ describe("LatestArticles", () => {
 		expect(
 			screen.getAllByRole("link").map((link) => link.getAttribute("href")),
 		).toEqual(["/dogs/food/wsava", "/dogs/food"]);
+	});
+
+	it("hides the section instead of throwing when the backend fails", async () => {
+		(api.posts.getMany as jest.Mock).mockRejectedValue(new Error("502"));
+		expect(await LatestArticles()).toBeNull();
 	});
 
 	it("hides the section when there are no articles", async () => {
