@@ -4,15 +4,20 @@ import { getAllTopics, postPath } from "@/lib/content-index";
 import { raleway } from "@/lib/fonts";
 import { LatestArticleCard } from "./LatestArticleCard";
 
-// Backend defaults: published only, newest first
-export default async function LatestArticles() {
-	const [posts, topics] = await Promise.all([
+function fetchLatest() {
+	return Promise.all([
 		api.posts.getMany({
 			query: { size: 6, include: "topics" },
 			tags: [TAGS.POSTS, TAGS.TOPICS],
 		}),
 		getAllTopics(),
 	]);
+}
+
+export async function LatestArticles() {
+	const result = await fetchLatest().catch(() => null);
+	if (!result) return null;
+	const [posts, topics] = result;
 
 	const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
 	const cards = (posts?.items ?? []).flatMap((post) => {
