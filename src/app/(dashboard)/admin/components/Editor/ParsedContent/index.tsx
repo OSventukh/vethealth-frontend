@@ -12,6 +12,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { toInternalHref } from "@/lib/internal-href";
 import { isSafeExternalUrl } from "@/lib/safe-url";
 
 const IS_BOLD = 1;
@@ -189,17 +190,22 @@ const HandleTextNodeChildren = ({
 
 		if (child.type === "link") {
 			const linkContent = child.children[0]?.text || "";
-			const isInternalLink = child.url?.startsWith("/");
+			const internalHref = toInternalHref(child.url);
+			const externalHref = child.url?.trim() || "";
 
 			return (
 				<React.Fragment key={childKey}>
 					<span>{i > 0 && " "}</span>
-					{isInternalLink ? (
-						<Link href={child.url} className="underline">
+					{internalHref ? (
+						<Link href={internalHref} className="underline">
 							{linkContent}
 						</Link>
-					) : isSafeExternalUrl(child.url || "") ? (
-						<a href={child.url} rel="noopener noreferrer" className="underline">
+					) : isSafeExternalUrl(externalHref) ? (
+						<a
+							href={externalHref}
+							rel="noopener noreferrer"
+							className="underline"
+						>
 							{linkContent}
 						</a>
 					) : (

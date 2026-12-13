@@ -8,6 +8,7 @@ import { getBaseUrl } from "./_lib/seo";
 import Description from "./components/Description";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
+import { LatestArticles } from "./components/LatestArticles";
 import TopicListSkeleton from "./components/Skeletons/TopicListSkeleton";
 import TopicList from "./components/topics/TopicList";
 
@@ -18,13 +19,11 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-	// size: дефолтні 10 обрізали б навігацію, якщо кореневих тем стане більше
 	const topics = api.topics.getMany({
 		query: { size: 100 },
 		tags: [TAGS.TOPICS],
 	});
 
-	// Абсолютні URL у JSON-LD — schema.org не приймає відносні.
 	const base = getBaseUrl();
 
 	return (
@@ -59,6 +58,9 @@ export default function Home() {
 					<Description />
 					<Suspense fallback={<TopicListSkeleton />}>
 						<TopicList topics={topics} />
+					</Suspense>
+					<Suspense fallback={null}>
+						<LatestArticles />
 					</Suspense>
 				</div>
 			</main>
