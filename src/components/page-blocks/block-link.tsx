@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { toInternalHref } from "@/lib/internal-href";
 import { isSafeExternalUrl } from "@/lib/safe-url";
 
 interface Props {
@@ -9,18 +10,20 @@ interface Props {
 }
 
 export function BlockLink({ href, className, children }: Props) {
-	if (href.startsWith("/")) {
+	const internalHref = toInternalHref(href);
+	if (internalHref) {
 		return (
-			<Link href={href} className={className}>
+			<Link href={internalHref} className={className}>
 				{children}
 			</Link>
 		);
 	}
-	if (!href || !isSafeExternalUrl(href)) {
+	const externalHref = href?.trim();
+	if (!externalHref || !isSafeExternalUrl(externalHref)) {
 		return <span className={className}>{children}</span>;
 	}
 	return (
-		<a href={href} rel="noopener noreferrer" className={className}>
+		<a href={externalHref} rel="noopener noreferrer" className={className}>
 			{children}
 		</a>
 	);
