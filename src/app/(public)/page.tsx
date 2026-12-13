@@ -8,6 +8,7 @@ import { getBaseUrl } from "./_lib/seo";
 import Description from "./components/Description";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
+import LatestArticles from "./components/LatestArticles";
 import TopicListSkeleton from "./components/Skeletons/TopicListSkeleton";
 import TopicList from "./components/topics/TopicList";
 
@@ -59,6 +60,9 @@ export default function Home() {
 					<Description />
 					<Suspense fallback={<TopicListSkeleton />}>
 						<TopicList topics={topics} />
+					</Suspense>
+					<Suspense fallback={null}>
+						<LatestArticles />
 					</Suspense>
 				</div>
 			</main>
