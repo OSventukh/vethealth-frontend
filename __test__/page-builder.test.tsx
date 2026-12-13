@@ -29,9 +29,7 @@ describe("parsePageDocument", () => {
 	it("розпізнає документ конструктора", () => {
 		const document: PageBuilderDocument = {
 			version: 1,
-			blocks: [
-				{ id: "b1", type: "heading", data: { text: "Заголовок" } },
-			],
+			blocks: [{ id: "b1", type: "heading", data: { text: "Заголовок" } }],
 		};
 		expect(parsePageDocument(serializePageDocument(document))).toEqual(
 			document,
@@ -175,7 +173,7 @@ describe("нейтралізація javascript:-URL", () => {
 					data: {
 						title: "CTA",
 						text: "",
-						btnHref: "https://vethealth.com.ua",
+						btnHref: "https://example.com",
 						btnLabel: "Сайт",
 					},
 				},
@@ -183,6 +181,6 @@ describe("нейтралізація javascript:-URL", () => {
 		};
 		const { container } = render(<PageBlocks document={document} />);
 		const link = container.querySelector("a");
-		expect(link?.getAttribute("href")).toBe("https://vethealth.com.ua");
+		expect(link?.getAttribute("href")).toBe("https://example.com");
 	});
 });
