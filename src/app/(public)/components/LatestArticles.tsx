@@ -4,8 +4,7 @@ import { getAllTopics, postPath } from "@/lib/content-index";
 import { raleway } from "@/lib/fonts";
 import { LatestArticleCard } from "./LatestArticleCard";
 
-// Бекенд за замовчуванням віддає лише опубліковані пости, найновіші першими
-// (status=published, orderBy=createdAt, sort=DESC).
+// Backend defaults: published only, newest first
 export default async function LatestArticles() {
 	const [posts, topics] = await Promise.all([
 		api.posts.getMany({
