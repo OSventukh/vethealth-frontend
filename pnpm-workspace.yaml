@@ -11,3 +11,5 @@ overrides:
   'fast-uri@<3.1.4': ^3.1.9
   # @tailwindcss/typography 0.5.20 (остання) досі пінить 6.0.10 — GHSA-rj75-hqrm-r3gf
   'postcss-selector-parser@<6.1.5': ^6.1.6
+  # jest — GHSA-ghv9-86vm-4v8m, GHSA-w3gc-668g-rf8f
+  'cross-spawn@>=7 <7.1.1': ^7.1.1
