@@ -1,6 +1,12 @@
 import { cacheTag } from "next/cache";
 import { api } from "@/api";
 import { TAGS } from "@/api/constants/tags";
+import {
+	getAllPosts,
+	getAllTopics,
+	isEmptyTopic,
+	postPath,
+} from "@/lib/content-index";
 
 // Однаковий include у всіх викликах = один запит на рендер (кеш дедуплікує
 // лише ідентичні аргументи). parent потрібен для валідації ланцюжка тем,
@@ -40,4 +46,26 @@ export async function getCategoriesByTopic(topic?: string) {
 		query: { include: "children", topic },
 		tags: [TAGS.CATEGORIES],
 	});
+}
+
+/** Main URL of a post, or null when it has no known topic. */
+export async function getPostMainPath(slug: string): Promise<string | null> {
+	"use cache";
+	cacheTag(TAGS.POSTS, TAGS.TOPICS);
+
+	const [post, topics] = await Promise.all([
+		getPostBySlug(slug),
+		getAllTopics(),
+	]);
+	const path = post && postPath(post, new Map(topics.map((t) => [t.slug, t])));
+	return path ? `/${path.join("/")}` : null;
+}
+
+export async function isTopicEmpty(slug: string): Promise<boolean> {
+	"use cache";
+	cacheTag(TAGS.POSTS, TAGS.TOPICS);
+
+	const [posts, topics] = await Promise.all([getAllPosts(), getAllTopics()]);
+	const topic = topics.find((item) => item.slug === slug);
+	return topic ? isEmptyTopic(topic, posts, topics) : false;
 }

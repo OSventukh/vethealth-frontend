@@ -57,18 +57,43 @@ export function topicPath(
 	return path;
 }
 
-// Hub-пост має той самий слаг, що і його тема — URL збігається зі шляхом
-// теми, слаг поста не дублюється в кінці. null — пост без теми (нема URL).
+// The one main URL of a post. A post may belong to several topics, and the API
+// does not guarantee their order, so the choice must not depend on it: the
+// deepest topic wins, ties go to the topic listed first in the topics index.
+// A hub post shares its slug with its topic, so the slug is not repeated.
+// null means the post has no known topic and therefore no main URL.
 export function postPath(
-	post: PostResponse,
+	post: Pick<PostResponse, "slug" | "topics">,
 	bySlug: Map<string, TopicResponse>,
 ): string[] | null {
-	const postTopic = post.topics?.[0]
-		? bySlug.get(post.topics[0].slug)
-		: undefined;
-	if (!postTopic) {
+	const slugs = new Set(post.topics?.map((topic) => topic.slug));
+	let best: string[] | null = null;
+	for (const topic of bySlug.values()) {
+		if (!slugs.has(topic.slug)) {
+			continue;
+		}
+		const path = topicPath(topic, bySlug);
+		if (!best || path.length > best.length) {
+			best = path;
+		}
+	}
+	if (!best) {
 		return null;
 	}
-	const path = topicPath(postTopic, bySlug);
-	return post.slug === postTopic.slug ? path : [...path, post.slug];
+	return post.slug === best[best.length - 1] ? best : [...best, post.slug];
+}
+
+/** Topics that list posts but have none yet: too thin to be indexed. */
+export function isEmptyTopic(
+	topic: TopicResponse,
+	posts: PostResponse[],
+	topics: TopicResponse[],
+): boolean {
+	return (
+		// No posts at all means a failed fetch, not a site full of empty topics.
+		posts.length > 0 &&
+		topic.contentType === "post" &&
+		!topics.some((other) => other.parent?.slug === topic.slug) &&
+		!posts.some((post) => post.topics?.some(({ slug }) => slug === topic.slug))
+	);
 }

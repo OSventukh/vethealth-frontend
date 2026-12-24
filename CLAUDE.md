@@ -131,6 +131,16 @@ Pages (адмінка `admin/pages` + публічний рендеринг) п�
 - **`app/sitemap.ts`** — `force-dynamic`, але всі фетчі йдуть через Data Cache (force-cache + tags),
   тож оновлюється одразу після `updateTag` з адмінки. Hub-пости не дублюють слаг у URL.
   `app/robots.ts` віддає `Sitemap:` лише в production.
+- **Одна головна адреса поста (2026-12)**: `postPath()` у `src/lib/content-index.ts` — найглибша тема
+  поста, при рівній глибині перша в індексі тем (порядок `post.topics` з API не гарантований).
+  Її беруть canonical, JSON-LD, sitemap, llms.txt і пошук. Проксі (`lookupContentPath`) робить 301
+  на неї лише в межах гілки (`/drugs/x` → `/drugs/group/x`) і при іншому регістрі; пост у сусідніх
+  темах (`/dogs/x`, `/cats/x`) лишається 200 в обох, дубль закриває canonical.
+- **`htmlLimitedBots`** (`next.config.js`) повертає метадані в `<head>` для Googlebot та AI-ботів:
+  без цього вони стрімляться в `<body>`, де Google ігнорує canonical. Опція замінює дефолтний список Next.
+- **Staging не індексується**: `isIndexableSite()` (`src/lib/site.ts`) порівнює хост `CLIENT_URL` з
+  `SITE_HOST`; проксі додає `X-Robots-Tag: noindex, nofollow`. Не закривати staging через `Disallow` —
+  бот не побачить noindex. Порожні теми (`isEmptyTopic`) — noindex і поза sitemap.
 - Canonical на сторінках тем ігнорує `?category=` (metadata генерується в layout, який не бачить
   searchParams — це навмисно). `/search` — `noindex, follow`.
 - Внутрішні посилання (`PostItem`, `TopicItem`) — **тільки абсолютні** (`/topic/slug`): відносні

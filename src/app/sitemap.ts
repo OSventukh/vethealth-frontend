@@ -3,6 +3,7 @@ import { getBaseUrl } from "@/app/(public)/_lib/seo";
 import {
 	getAllPosts,
 	getAllTopics,
+	isEmptyTopic,
 	postPath,
 	topicPath,
 } from "@/lib/content-index";
@@ -21,6 +22,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const entryByUrl = new Map<string, MetadataRoute.Sitemap[number]>();
 
 	for (const topic of topics) {
+		if (isEmptyTopic(topic, posts, topics)) {
+			continue;
+		}
 		const url = `${base}/${topicPath(topic, topicBySlug).join("/")}`;
 		entryByUrl.set(url, {
 			url,

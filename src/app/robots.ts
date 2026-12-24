@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { isIndexableSite } from "@/lib/site";
 import { SITE_HOST } from "@/utils/constants/generals";
 
 // Явна група для AI-краулерів: політика сайту — контент відкритий для
@@ -30,6 +31,11 @@ export default function robots(): MetadataRoute.Robots {
 				disallow: ["/", "/admin"],
 			},
 		};
+	}
+
+	// Crawling stays allowed so that bots can see the noindex header from proxy.ts.
+	if (!isIndexableSite()) {
+		return { rules: { userAgent: "*", allow: "/", disallow: ["/admin"] } };
 	}
 
 	const base = (process.env.CLIENT_URL || `https://${SITE_HOST}`).replace(
