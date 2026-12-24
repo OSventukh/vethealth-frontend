@@ -2,7 +2,9 @@ import { getIronSession, sealData } from "iron-session";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { api } from "@/api";
-import { contentPathExists, isContentPath } from "@/lib/content-path";
+import { isContentPath, lookupContentPath } from "@/lib/content-path";
+import { isIndexableSite } from "@/lib/site";
+import { parsePage } from "@/lib/parse-page";
 import {
 	hasSessionData,
 	type SessionData,
@@ -128,20 +130,37 @@ export async function proxy(request: NextRequest) {
 	// на внутрішній `/_not-found` — цей роут сам віддає 404.
 	// HEAD теж перевіряємо: ним ходять краулери й монітори, і 200 на
 	// неіснуючий URL збрехав би їм так само, як і на GET.
-	const isMissingContent =
+	const { pathname, searchParams } = request.nextUrl;
+	const lookup =
 		(request.method === "GET" || request.method === "HEAD") &&
-		isContentPath(request.nextUrl.pathname) &&
-		!(await contentPathExists(request.nextUrl.pathname));
+		isContentPath(pathname)
+			? await lookupContentPath(
+					pathname,
+					// A category has its own page count, which the lookup does not know.
+					searchParams.has("category")
+						? 1
+						: parsePage(searchParams.get("page") ?? undefined),
+				)
+			: null;
 
-	const response = isMissingContent
-		? NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), {
-				request: { headers: requestHeaders },
-			})
-		: NextResponse.next({
-				request: {
-					headers: requestHeaders,
-				},
-			});
+	let response: NextResponse;
+	if (lookup?.status === "missing") {
+		response = NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), {
+			request: { headers: requestHeaders },
+		});
+	} else if (lookup?.status === "moved") {
+		const target = request.nextUrl.clone();
+		target.pathname = lookup.pathname;
+		response = NextResponse.redirect(target, 301);
+	} else {
+		response = NextResponse.next({ request: { headers: requestHeaders } });
+	}
+
+	// A header, not robots.txt: a crawler barred by robots.txt never sees the
+	// noindex, so staging pages already in the index would stay there.
+	if (!isIndexableSite()) {
+		response.headers.set("X-Robots-Tag", "noindex, nofollow");
+	}
 
 	response.headers.set(
 		"Content-Security-Policy",

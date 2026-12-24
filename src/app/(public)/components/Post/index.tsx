@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ParsedContent } from "@/app/(dashboard)/admin/components/Editor/ParsedContent";
 import {
 	getPostBySlug,
+	getPostMainPath,
 	getTopicBySlug,
 } from "@/app/(public)/_lib/content-cache";
 import {
@@ -38,9 +39,9 @@ export default async function Post({
 		(topic) => topic.slug === topicSlug,
 	)?.title;
 
-	const canonicalPath = `/${[parentTopicSlug, topicSlug, slug]
-		.filter(Boolean)
-		.join("/")}`;
+	const canonicalPath =
+		(await getPostMainPath(post.slug)) ??
+		`/${[parentTopicSlug, topicSlug, slug].filter(Boolean).join("/")}`;
 	const description = extractDescription(post.content);
 	const articleJsonLd = {
 		"@context": "https://schema.org",

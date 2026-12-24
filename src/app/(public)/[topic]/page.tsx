@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import type { CategoryResponse } from "@/api/types/categories.type";
 import type { TopicResponse } from "@/api/types/topics.type";
 import CustomBreadcrumb from "@/components/ui/custom/custom-breadcrumb";
+import { parsePage } from "@/lib/parse-page";
 import { SITE_TITLE } from "@/utils/constants/generals";
 import { getCategoriesByTopic, getTopicBySlug } from "../_lib/content-cache";
 import Description from "../components/Description";
@@ -26,11 +27,6 @@ type Props = {
 	searchParams: SearchParams;
 };
 
-function parsePage(value?: string): number {
-	const parsed = Number.parseInt(value ?? "1", 10);
-	return Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
-}
-
 // Сторінки 2+ мають self-canonical (?page=N), інакше canonical з layout
 // (/topic) склеїв би всю пагінацію в одну сторінку і Google бачив би
 // лише перші 10 постів. Для ?category= лишається canonical /topic.
@@ -46,7 +42,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 	}
 
 	const topic = await getTopicBySlug(params.topic);
-	if (!topic) {
+	// Only post lists are paginated; elsewhere ?page= shows the same content.
+	if (!topic || topic.children?.length || topic.contentType === "page") {
 		return {};
 	}
 	return {
@@ -148,7 +145,7 @@ async function TopicPageBody(props: Props) {
 			</Suspense>
 
 			<div>
-				<Description title={topic?.description} />
+				<Description title={topic.description || topic.title} />
 				{topic?.children && topic.children.length > 0 ? (
 					<Suspense fallback={<TopicListSkeleton />}>
 						<TopicChildrenList topic={topic} params={params} />

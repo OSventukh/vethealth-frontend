@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NOT_FOUND_TITLE } from "@/utils/constants/generals";
-import { getTopicBySlug } from "../_lib/content-cache";
+import { getTopicBySlug, isTopicEmpty } from "../_lib/content-cache";
 import { buildContentMetadata } from "../_lib/seo";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
@@ -28,6 +28,7 @@ export async function generateMetadata(
 		image: topic.image?.path,
 		canonicalPath: `/${topic.slug}`,
 		meta: topic.metadata,
+		noindex: await isTopicEmpty(topic.slug),
 	});
 }
 
