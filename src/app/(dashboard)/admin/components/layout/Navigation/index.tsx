@@ -7,6 +7,7 @@ import {
 	LayoutGrid,
 	ListTree,
 	SearchCheck,
+	Stethoscope,
 	Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -61,6 +62,11 @@ const navs: Nav[] = [
 		title: "SEO",
 		route: "/admin/seo",
 		icon: <SearchCheck size={20} />,
+	},
+	{
+		title: "Автори та рецензенти",
+		route: "/admin/contributors",
+		icon: <Stethoscope size={20} />,
 	},
 	{
 		title: "Користувачі",

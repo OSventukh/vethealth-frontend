@@ -2,6 +2,7 @@ import type { z } from "zod";
 
 import type { postQuerySchema } from "@/utils/validators/query.validator";
 import type { CategoryResponse } from "./categories.type";
+import type { ContributorResponse } from "./contributors.type";
 import type { TopicResponse } from "./topics.type";
 
 export type PostMetadataResponse = {
@@ -43,6 +44,10 @@ export type PostResponse = {
 	topics?: TopicResponse[];
 	categories?: CategoryResponse[];
 	metadata?: PostMetadataResponse | null;
+	writtenBy?: ContributorResponse | null;
+	reviewedBy?: ContributorResponse | null;
+	reviewedAt?: string | null;
+	contentUpdatedAt?: string | null;
 };
 
 export type PostGetOneParams = {
