@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 import { api } from "@/api";
 import CustomBreadcrumb from "@/components/ui/custom/custom-breadcrumb";
+import { getAllTopics, postPath } from "@/lib/content-index";
 import { SITE_TITLE } from "@/utils/constants/generals";
 import Description from "../components/Description";
 import Footer from "../components/Footer";
@@ -26,7 +27,11 @@ export default async function SearchPage(props: Props) {
 	const searchParams = await props.searchParams;
 	const query = (searchParams.query || "").trim();
 
-	const posts = query.length >= 3 ? await api.search({ query }) : null;
+	const [posts, topics] =
+		query.length >= 3
+			? await Promise.all([api.search({ query }), getAllTopics()])
+			: [null, []];
+	const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
 
 	return (
 		<>
@@ -41,13 +46,18 @@ export default async function SearchPage(props: Props) {
 					<div className="grid grid-cols-1 justify-center justify-items-center gap-8 md:grid-cols-2">
 						{posts &&
 							posts?.count > 0 &&
-							posts.items.map((post) => (
-								<PostItem
-									key={post.id}
-									post={post}
-									topic={post?.topics?.[0].slug ?? ""}
-								/>
-							))}
+							posts.items.flatMap((post) => {
+								const path = postPath(post, bySlug);
+								return path
+									? [
+											<PostItem
+												key={post.id}
+												post={post}
+												href={`/${path.join("/")}`}
+											/>,
+										]
+									: [];
+							})}
 					</div>
 				</div>
 			</main>

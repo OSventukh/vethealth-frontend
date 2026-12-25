@@ -26,7 +26,7 @@ export default async function PostList({ topic, category, page = 1 }: Props) {
 							<PostItem
 								key={post.id}
 								post={post}
-								topic={topic}
+								href={`/${topic}/${post.slug}`}
 								imagePriority={index < 2}
 							/>
 						))}

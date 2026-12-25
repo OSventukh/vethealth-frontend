@@ -5,8 +5,13 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	output: "standalone",
-	 	cacheComponents: true,
-		partialPrefetching: true,
+	cacheComponents: true,
+	partialPrefetching: true,
+	// Bots matching this get title/description/canonical in <head> instead of
+	// streamed into <body>, where Google ignores rel=canonical. The option
+	// replaces Next's own list, so its defaults are repeated here first.
+	htmlLimitedBots:
+		/[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|Googlebot|GoogleOther|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|PerplexityBot|Perplexity-User|CCBot|meta-external|DuckAssistBot|MistralAI-User|Amazonbot|TelegramBot/,
 	experimental: {
 		// Inline the (small) global CSS into the HTML — removes a
 		// render-blocking request on the mobile critical path.

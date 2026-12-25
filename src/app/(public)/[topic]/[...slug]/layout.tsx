@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NOT_FOUND_TITLE } from "@/utils/constants/generals";
+import { getPostMainPath } from "../../_lib/content-cache";
 import { resolvePath } from "../../_lib/resolve-path";
 import { buildContentMetadata, extractDescription } from "../../_lib/seo";
 
@@ -28,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 			title: post.title,
 			description: extractDescription(post.content),
 			image: post.featuredImage,
-			canonicalPath,
+			canonicalPath: (await getPostMainPath(post.slug)) ?? canonicalPath,
 			meta: post.metadata,
 			article: {
 				publishedTime: post.createdAt,

@@ -25,6 +25,8 @@ type BuildMetadataParams = {
 	image?: string | null;
 	canonicalPath: string;
 	meta?: ContentMeta;
+	/** Keeps thin pages out of the index regardless of the admin settings. */
+	noindex?: boolean;
 	article?: {
 		publishedTime?: string;
 		modifiedTime?: string;
@@ -43,6 +45,7 @@ export function buildContentMetadata({
 	image,
 	canonicalPath,
 	meta,
+	noindex = false,
 	article,
 }: BuildMetadataParams): Metadata {
 	const resolvedTitle = meta?.metaTitle || `${title} | ${SITE_TITLE}`;
@@ -72,11 +75,11 @@ export function buildContentMetadata({
 		alternates: {
 			canonical: meta?.canonicalUrl || canonicalPath,
 		},
-		...(meta && (meta.indexable === false || meta.followable === false)
+		...(noindex || meta?.indexable === false || meta?.followable === false
 			? {
 					robots: {
-						index: meta.indexable !== false,
-						follow: meta.followable !== false,
+						index: !noindex && meta?.indexable !== false,
+						follow: meta?.followable !== false,
 					},
 				}
 			: {}),

@@ -6,18 +6,14 @@ import { raleway } from "@/lib/fonts";
 
 type Props = {
 	post: PostResponse;
-	topic: string;
+	href: string;
 	imagePriority?: boolean;
 };
 
-export default function PostItem({
-	post,
-	topic,
-	imagePriority = false,
-}: Props) {
+export default function PostItem({ post, href, imagePriority = false }: Props) {
 	return (
 		<article className="border-border w-full overflow-hidden rounded-xl border-[1px] bg-white pb-4 transition-shadow hover:shadow-md">
-			<Link href={`/${topic}/${post.slug}`} className="block h-full w-full">
+			<Link href={href} className="block h-full w-full">
 				{post.featuredImage && (
 					<Image
 						src={post.featuredImage}
