@@ -1,19 +1,15 @@
 import { notFound } from "next/navigation";
+import { buildArticleJsonLd } from "@/app/(public)/_lib/article-json-ld";
 import { ParsedContent } from "@/app/(dashboard)/admin/components/Editor/ParsedContent";
 import {
 	getPostBySlug,
 	getPostMainPath,
 	getTopicBySlug,
 } from "@/app/(public)/_lib/content-cache";
-import {
-	absoluteUrl,
-	extractDescription,
-	getBaseUrl,
-} from "@/app/(public)/_lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import CustomBreadcrumb from "@/components/ui/custom/custom-breadcrumb";
 import { raleway } from "@/lib/fonts";
-import { SITE_NAME } from "@/utils/constants/generals";
+import { PostByline, PostContributors } from "./post-byline";
 
 type Props = {
 	parentTopicSlug: string;
@@ -42,38 +38,10 @@ export default async function Post({
 	const canonicalPath =
 		(await getPostMainPath(post.slug)) ??
 		`/${[parentTopicSlug, topicSlug, slug].filter(Boolean).join("/")}`;
-	const description = extractDescription(post.content);
-	const articleJsonLd = {
-		"@context": "https://schema.org",
-		"@type": "Article",
-		headline: post.title,
-		...(description ? { description } : {}),
-		...(post.featuredImage ? { image: absoluteUrl(post.featuredImage) } : {}),
-		datePublished: post.createdAt,
-		dateModified: post.updatedAt || post.createdAt,
-		inLanguage: "uk",
-		mainEntityOfPage: {
-			"@type": "WebPage",
-			"@id": absoluteUrl(canonicalPath),
-		},
-		author: {
-			"@type": "Organization",
-			name: SITE_NAME,
-			url: getBaseUrl(),
-		},
-		publisher: {
-			"@type": "Organization",
-			name: SITE_NAME,
-			logo: {
-				"@type": "ImageObject",
-				url: absoluteUrl("/favicon/android-chrome-512x512.png"),
-			},
-		},
-	};
 
 	return (
 		<>
-			<JsonLd data={articleJsonLd} />
+			<JsonLd data={buildArticleJsonLd(post, canonicalPath)} />
 			<CustomBreadcrumb
 				prevPages={[
 					{ href: "/", label: "Головна" },
@@ -98,11 +66,13 @@ export default async function Post({
 				>
 					{post.title}
 				</h1>
+				<PostByline post={post} />
 				<div className="prose prose-headings:text-lg max-w-none">
 					{post?.content && (
 						<ParsedContent content={JSON.parse(post.content)} />
 					)}
 				</div>
+				<PostContributors post={post} />
 			</div>
 		</>
 	);

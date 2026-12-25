@@ -32,6 +32,10 @@ type Props = {
 		id: number;
 	};
 	metadata?: PostMetadataProps;
+	writtenBy?: { id: string } | null;
+	reviewedBy?: { id: string } | null;
+	reviewedAt?: string | null;
+	contentUpdatedAt?: string | null;
 };
 
 type ReturnedData = {

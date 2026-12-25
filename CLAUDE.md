@@ -153,6 +153,11 @@ Pages (адмінка `admin/pages` + публічний рендеринг) п�
   `Post/index.tsx`, BreadcrumbList у `custom-breadcrumb.tsx`, WebSite+SearchAction+Organization на
   головній, FAQPage у `faq-block.tsx`. Абсолютні URL — через `absoluteUrl()`/`getBaseUrl()` з
   `_lib/seo.ts` (CLIENT_URL).
+- **Автори, рецензенти, дати (2026-12)**: підпис — `Post/post-byline.tsx`, розмітка Article —
+  `_lib/article-json-ld.ts` (без автора — Organization). Дата змін для JSON-LD, og і sitemap — лише
+  `getModifiedDate()` з `src/lib/post-dates.ts`; **не** `post.updatedAt`, його зсувають технічні правки.
+  Довідник людей — `/admin/contributors`; збереження скидає `TAGS.POSTS`. Бекенд деплоїти **першим**:
+  старий відхилить збереження поста з новими полями (400).
 - **Пагінація тем**: `?page=` у `[topic]/page.tsx` (`generateMetadata` дає self-canonical для
   сторінок 2+; для `?category=` canonical лишається `/topic`), UI — `PostList/PaginationNav.tsx`
   (справжні `<a>`). Без неї пости після 10-го в темі були недосяжні для краулерів.

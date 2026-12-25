@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import type { CategoryResponse } from "@/api/types/categories.type";
+import type { ContributorResponse } from "@/api/types/contributors.type";
 import type { PostResponse } from "@/api/types/posts.type";
 import type { TopicResponse } from "@/api/types/topics.type";
 import { Form } from "@/components/ui/form";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
+import { UserRoleEnum } from "@/utils/enums/user.enum";
 import type { UserSession } from "@/utils/types/user.type";
 import {
 	createPostSchema,
@@ -16,6 +18,7 @@ import {
 } from "@/utils/validators/form.validator";
 import type { PostStatusEnum } from "../../actions/post-status.enum";
 import { savePostAction } from "../../actions/save-post.action";
+import { AuthorshipCard } from "./authorship-card";
 import { ClassificationCard } from "./classification-card";
 import { ContentTab } from "./content-tab";
 import { CoverCard } from "./cover-card";
@@ -29,6 +32,7 @@ type Props = {
 	initialData?: PostResponse | null;
 	topics?: TopicResponse[];
 	categories?: CategoryResponse[];
+	contributors?: ContributorResponse[];
 	editMode?: boolean;
 	user?: UserSession;
 };
@@ -39,6 +43,8 @@ const TWITTER_CARDS = ["summary", "summary_large_image"] as const;
 
 const toIds = (items?: { id: string }[] | null): { id: string }[] =>
 	items?.map(({ id }) => ({ id })) || [];
+
+const toId = (item?: { id: string } | null) => (item ? { id: item.id } : null);
 
 /** Порожні рядки → undefined: `forbidNonWhitelisted`-бекенд відхиляє
  * невідомі поля, а `@IsUrl()` на canonicalUrl падає на "". */
@@ -111,6 +117,7 @@ function PostEditorForm({
 	initialData,
 	topics: topicsOptions,
 	categories: categoriesOptions,
+	contributors = [],
 	editMode,
 	user,
 	onRestored,
@@ -118,6 +125,9 @@ function PostEditorForm({
 	const router = useRouter();
 	const { toast } = useToast();
 	const [isPending, startTransition] = useTransition();
+	const isAdmin =
+		user?.role.name === UserRoleEnum.Administrator ||
+		user?.role.name === UserRoleEnum.SuperAdmininstrator;
 	const [activeTab, setActiveTab] = useState<EditorTab>("content");
 	const [stats, setStats] = useState({ words: 0, chars: 0 });
 
@@ -131,6 +141,10 @@ function PostEditorForm({
 			featuredImageUrl: initialData?.featuredImageUrl || "",
 			topics: toIds(initialData?.topics),
 			categories: toIds(initialData?.categories),
+			writtenBy: toId(initialData?.writtenBy),
+			reviewedBy: toId(initialData?.reviewedBy),
+			reviewedAt: initialData?.reviewedAt || "",
+			contentUpdatedAt: initialData?.contentUpdatedAt || "",
 			metadata: {
 				metaTitle: initialData?.metadata?.metaTitle || "",
 				metaDescription: initialData?.metadata?.metaDescription || "",
@@ -158,7 +172,11 @@ function PostEditorForm({
 
 	const onInvalid = (errors: FieldErrors<PostValues>) => {
 		const contentTabErrors = errors.title || errors.content || errors.slug;
-		setActiveTab(contentTabErrors ? "content" : "seo");
+		if (contentTabErrors) {
+			setActiveTab("content");
+		} else if (errors.metadata) {
+			setActiveTab("seo");
+		}
 		toast({
 			variant: "destructive",
 			description: "Перевірте виділені поля форми",
@@ -182,6 +200,12 @@ function PostEditorForm({
 						categories: values.categories,
 						status: { id: status },
 						metadata: cleanMetadata(values.metadata),
+						writtenBy: values.writtenBy,
+						contentUpdatedAt: values.contentUpdatedAt || null,
+						...(isAdmin && {
+							reviewedBy: values.reviewedBy,
+							reviewedAt: (values.reviewedBy && values.reviewedAt) || null,
+						}),
 					},
 					editMode,
 				);
@@ -263,12 +287,17 @@ function PostEditorForm({
 						<PublishCard
 							status={initialData?.status}
 							user={user}
+							isAdmin={isAdmin}
 							isPending={isPending}
 							onSave={saveHandler}
 						/>
 						<ClassificationCard
 							topicsOptions={topicsOptions}
 							categoriesOptions={categoriesOptions}
+						/>
+						<AuthorshipCard
+							contributors={contributors}
+							canSetReviewer={isAdmin}
 						/>
 						<CoverCard />
 					</aside>

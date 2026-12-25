@@ -19,13 +19,13 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { UserRoleEnum } from "@/utils/enums/user.enum";
 import type { UserSession } from "@/utils/types/user.type";
 import { PostStatusEnum } from "../../actions/post-status.enum";
 
 type Props = {
 	status?: PostResponse["status"];
 	user?: UserSession;
+	isAdmin: boolean;
 	isPending: boolean;
 	onSave: (status: PostStatusEnum) => void;
 };
@@ -39,13 +39,15 @@ const STATUS_BADGE: Record<
 	OnReview: { label: "На рецензії", className: "bg-blue-500" },
 };
 
-export function PublishCard({ status, user, isPending, onSave }: Props) {
+export function PublishCard({
+	status,
+	user,
+	isAdmin,
+	isPending,
+	onSave,
+}: Props) {
 	const badge = STATUS_BADGE[status || "Draft"];
 	const isPublished = status === "Published";
-	const isAdmin =
-		user?.role.name === UserRoleEnum.Administrator ||
-		user?.role.name === UserRoleEnum.SuperAdmininstrator;
-
 	return (
 		<Card className="overflow-hidden p-0">
 			<div className="flex items-start justify-between gap-2 px-5 pt-4">
@@ -132,7 +134,7 @@ export function PublishCard({ status, user, isPending, onSave }: Props) {
 			<div className="bg-muted/40 text-muted-foreground flex items-center justify-between border-t px-5 py-3 text-sm">
 				<span className="flex items-center gap-2 font-medium">
 					<UserIcon size={14} />
-					Автор
+					Редагує
 				</span>
 				<span className="text-foreground font-semibold">
 					{[user?.firstname, user?.lastname].filter(Boolean).join(" ") || "—"}
