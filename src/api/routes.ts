@@ -16,6 +16,7 @@ export const routes = {
 	posts: `${baseApi}/posts`,
 	pages: `${baseApi}/pages`,
 	users: `${baseApi}/users`,
+	contributors: `${baseApi}/contributors`,
 	fileUpload: `${baseApi}/files/upload`,
 
 	register: `${baseApi}/auth/register`,

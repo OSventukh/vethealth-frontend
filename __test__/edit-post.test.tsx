@@ -6,6 +6,7 @@
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import EditPost from "@/app/(dashboard)/admin/posts/components/EditPost";
+import { savePostAction } from "@/app/(dashboard)/admin/posts/actions/save-post.action";
 import type { PostResponse } from "@/api/types/posts.type";
 import { UserRoleEnum, UserStatusEnum } from "@/utils/enums/user.enum";
 import "@testing-library/jest-dom";
@@ -166,5 +167,55 @@ describe("EditPost (tabbed redesign)", () => {
 		expect(
 			screen.queryByRole("button", { name: /Історія змін/ }),
 		).not.toBeInTheDocument();
+	});
+
+	it("sends the author, reviewer and dates, leaving review fields out for writers", async () => {
+		const credited: PostResponse = {
+			...post,
+			writtenBy: { id: "c1", name: "Ірина Мельник" },
+			reviewedBy: { id: "c2", name: "Іван Бойко" },
+			reviewedAt: "2026-06-02",
+			contentUpdatedAt: "2026-05-01",
+		};
+		const contributors = [
+			{ id: "c1", name: "Ірина Мельник" },
+			{ id: "c2", name: "Іван Бойко" },
+		];
+		const save = savePostAction as jest.Mock;
+		save.mockClear();
+
+		const { unmount } = render(
+			<EditPost
+				initialData={credited}
+				contributors={contributors}
+				editMode
+				user={admin}
+			/>,
+		);
+		expect(screen.getByText("Рецензент")).toBeInTheDocument();
+		fireEvent.click(screen.getByText("Зберегти чернетку"));
+		await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+		expect(save.mock.calls[0][0]).toMatchObject({
+			writtenBy: { id: "c1" },
+			contentUpdatedAt: "2026-05-01",
+			reviewedBy: { id: "c2" },
+			reviewedAt: "2026-06-02",
+		});
+		unmount();
+
+		render(
+			<EditPost
+				initialData={credited}
+				contributors={contributors}
+				editMode
+				user={{ ...admin, role: { id: "4", name: UserRoleEnum.Writer } }}
+			/>,
+		);
+		expect(screen.queryByText("Рецензент")).not.toBeInTheDocument();
+		fireEvent.click(screen.getByText("Зберегти чернетку"));
+		await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+		expect(save.mock.calls[1][0]).toMatchObject({ writtenBy: { id: "c1" } });
+		expect(save.mock.calls[1][0]).not.toHaveProperty("reviewedBy");
+		expect(save.mock.calls[1][0]).not.toHaveProperty("reviewedAt");
 	});
 });

@@ -7,6 +7,7 @@ import {
 	postPath,
 	topicPath,
 } from "@/lib/content-index";
+import { getModifiedDate } from "@/lib/post-dates";
 
 // Сам роут рендериться на кожен запит, але всі фетчі всередині йдуть
 // через Data Cache (force-cache + tags), тож sitemap дешевий і
@@ -43,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		const url = `${base}/${path.join("/")}`;
 		entryByUrl.set(url, {
 			url,
-			lastModified: post.updatedAt || post.createdAt,
+			lastModified: getModifiedDate(post),
 			changeFrequency: "monthly",
 			priority: 0.7,
 		});

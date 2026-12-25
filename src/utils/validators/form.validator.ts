@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { todayInKyiv } from "@/lib/post-dates";
 
 const relativeSchema = z.object({
 	id: z.string(),
@@ -68,6 +69,29 @@ export const postMetadataSchema = z.object({
 	followable: z.boolean(),
 });
 
+const pastDateSchema = z.string().refine((date) => date <= todayInKyiv(), {
+	message: "Дата не може бути в майбутньому",
+});
+
+export const contributorSchema = z.object({
+	name: z
+		.string()
+		.trim()
+		.min(2, { message: "Не менше 2 символів" })
+		.max(120, { message: "Не більше 120 символів" }),
+	position: z.string().trim().max(160, { message: "Не більше 160 символів" }),
+	bio: z.string().trim().max(1000, { message: "Не більше 1000 символів" }),
+	profileUrl: z
+		.url({
+			protocol: /^https?$/,
+			message: "Вкажіть повне посилання, наприклад https://example.com",
+		})
+		.max(255, { message: "Не більше 255 символів" })
+		.or(z.literal("")),
+});
+
+export type ContributorValues = z.infer<typeof contributorSchema>;
+
 export const createPostSchema = z.object({
 	title: z
 		.string()
@@ -86,6 +110,10 @@ export const createPostSchema = z.object({
 	topics: z.array(relativeSchema),
 	categories: z.array(relativeSchema),
 	metadata: postMetadataSchema,
+	writtenBy: relativeSchema.nullable(),
+	reviewedBy: relativeSchema.nullable(),
+	reviewedAt: pastDateSchema,
+	contentUpdatedAt: pastDateSchema,
 });
 
 export type PostValues = z.infer<typeof createPostSchema>;

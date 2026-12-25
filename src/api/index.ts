@@ -15,6 +15,11 @@ import type {
 	CategoryGetOneParams,
 	CategoryResponse,
 } from "./types/categories.type";
+import type {
+	ContributorGetManyParams,
+	ContributorGetOneParams,
+	ContributorResponse,
+} from "./types/contributors.type";
 import type { Pagination } from "./types/general.type";
 import type { PageResponse } from "./types/pages.type";
 import type {
@@ -168,6 +173,12 @@ export const api = {
 				revalidate,
 				tags,
 			}),
+	},
+	contributors: {
+		getOne: ({ id, token }: ContributorGetOneParams) =>
+			get<ContributorResponse>({ url: routes.contributors, id, token }),
+		getMany: ({ token }: ContributorGetManyParams) =>
+			get<ContributorResponse[]>({ url: routes.contributors, token }),
 	},
 	search: ({ query, revalidate, tags }: SearchParams) => {
 		const normalizedQuery = query.trim();

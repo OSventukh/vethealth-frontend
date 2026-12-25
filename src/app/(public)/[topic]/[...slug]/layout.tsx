@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getModifiedDate } from "@/lib/post-dates";
 import { NOT_FOUND_TITLE } from "@/utils/constants/generals";
 import { getPostMainPath } from "../../_lib/content-cache";
 import { resolvePath } from "../../_lib/resolve-path";
@@ -33,7 +34,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 			meta: post.metadata,
 			article: {
 				publishedTime: post.createdAt,
-				modifiedTime: post.updatedAt,
+				modifiedTime: getModifiedDate(post),
 			},
 		});
 	}

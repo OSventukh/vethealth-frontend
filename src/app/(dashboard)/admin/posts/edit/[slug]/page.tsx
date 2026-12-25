@@ -17,7 +17,7 @@ export default function EditPostPage({ params }: Props) {
 async function PostEditorLoader({ params }: Props) {
 	const [{ slug }, session] = await Promise.all([params, auth()]);
 
-	const [post, topics, categories] = await Promise.all([
+	const [post, topics, categories, contributors] = await Promise.all([
 		api.posts.getOne({
 			slug,
 			query: { include: "categories,topics,metadata" },
@@ -31,6 +31,7 @@ async function PostEditorLoader({ params }: Props) {
 			query: { showAll: true },
 			tags: ["categories"],
 		}),
+		api.contributors.getMany({ token: session?.token }),
 	]);
 
 	return (
@@ -38,6 +39,7 @@ async function PostEditorLoader({ params }: Props) {
 			initialData={post}
 			topics={topics?.items}
 			categories={categories?.items}
+			contributors={contributors ?? []}
 			editMode
 			user={session?.user}
 		/>
